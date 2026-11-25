@@ -2,7 +2,7 @@
 % Get a list of all files and folders in the current directory
 temp99 = eeglab; 
 
-files = dir("Comp*");
+files = dir("OCA_*");
 
 % Filter out the non-folder entries
 dirFlags = [files.isdir];
@@ -25,11 +25,12 @@ for subindex = 1:size(folderNames,2)
    delete *.at*
     delete *.trls*
 
-    datfile = getfilesindir(pwd, '*.dat');
-    rawfile = getfilesindir(pwd, '*.RAW');
+    datfile = getfilesindir(pwd, 'COARD_comp_*.dat');
+    rawfile = getfilesindir(pwd, 'OCA*_comp_*.RAW');
 
     % actual preprocessing
-   prepro_scadsandspline_log(rawfile, datfile, 'getcon_COARD_comp', 13, {'1' '2' '3' '4'}, [-.6 4.2], [3  30], [4 10], 1, 'GSN-HydroCel-256.sfp', 'HC1-256.ecfg')
+    %prepro_scadsandspline_log(rawfile, datfile, 'getcon_COARD_comp', 13, {'1' '2' '3' '4'}, [-.6 4.2], [3  30], [4 10], 1, 'GSN-HydroCel-256.sfp', 'HC1-256.ecfg')
+   prepro_scadsandspline_logeye(rawfile, datfile, 'getcon_COARD_comp', 13, {'1' '2' '3' '4'}, [-.6 4.2], [3  30], [4 10], 1, 'GSN-HydroCel-256.sfp', 'HC1-256.ecfg')
    % prepro_scadsandspline_log(datapath, logpath, convecfun, stringlength, conditions2select, timevec, filtercoeffHz, filtord, skiptrials, sfpfilename, ecfgfilename)
     cd ..
 
