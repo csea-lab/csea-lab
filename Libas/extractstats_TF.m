@@ -1,6 +1,8 @@
 function [outmat]  = extractstats_TF(filemat, Nconditions, timeindices, freqindices, electrodes, bslvec); 
 % function that extracts one frequency or a frequency band from a wavelet
 % or phase locking file
+% timeIndices should refer to sample-point indices, e.g. 401:1400
+% freqIndices should be a vector, e.g. [72 75]
 
 outmat = []; 
 filemat_test = []; 
