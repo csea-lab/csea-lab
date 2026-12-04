@@ -6,7 +6,7 @@ xi1 = [];
 xi2 = []; 
 for simloop = 1:100
     changefactor = 1+simloop/300;
-    for subjectloop = 10:120
+    for subjectloop = 1:120
 
        xi1(simloop, subjectloop, :) = rand(1,10)-.3; 
 
@@ -15,14 +15,20 @@ for simloop = 1:100
     end
 end
 
+% Run ANOVA on each of the simulated datasets
+for simloop = 1:100
+   pre = squeeze(xi1(simloop, :, :));
+   post = squeeze(xi2(simloop, :, :));
+   values(simloop) = rmANOVAsim(pre, post);
+end
+
 %% now loop over the data and find effect sizes and decision indices
-function [results] = rmANOVAsim(pre, post, simloop, subjectloop)
+function [results] = rmANOVAsim(pre, post)
 % Assume data is organized as:
 % pre  = [n x 10] matrix of pre-intervention scores
 % post = [n x 10] matrix of post-intervention scores
 
 results = struct();
-
     
     % Simulate or index your data to size n
     % Replace these with your actual data subsets
@@ -63,7 +69,6 @@ results = struct();
     results.mauchly = mauchtable;
     results.epsilon = epsilontable;
     
-    fprintf('\n--- Sample size: %d ---\n', n);
     disp(ranovaResults);
 end
 
