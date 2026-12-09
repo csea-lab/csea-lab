@@ -17,9 +17,12 @@ end
 
 % Run ANOVA on each of the simulated datasets
 for simloop = 1:100
-   pre = squeeze(xi1(simloop, :, :));
-   post = squeeze(xi2(simloop, :, :));
-   values(simloop) = rmANOVAsim(pre, post);
+    for subloop = 2:120
+   pre = squeeze(xi1(simloop, 1:subloop, :));
+   post = squeeze(xi2(simloop, 1:subloop, :));
+   values= rmANOVAsim(pre, post);
+   Fmat(simloop, subloop) = table2array(values.ranova(3,4));
+    end
 end
 
 %% now loop over the data and find effect sizes and decision indices
