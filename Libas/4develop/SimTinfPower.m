@@ -2,27 +2,31 @@
 
 % first make simulated distributions of correlation coefficients, vectors
 % of 10
-xi1 = []; 
-xi2 = []; 
-for simloop = 1:100
-    changefactor = 1+simloop/300;
-    for subjectloop = 1:120
+xi1 = [];
+xi2 = [];
+for rep = 1:100
+    for simloop = 1:100
+        changefactor = 1+simloop/300;
+        for subjectloop = 1:120
 
-       xi1(simloop, subjectloop, :) = rand(1,10)-.3; 
+            xi1(simloop, subjectloop, :) = rand(1,10)-.3;
 
-       xi2(simloop, subjectloop, :) = (rand(1,10) -.3) *changefactor; 
+            xi2(simloop, subjectloop, :) = (rand(1,10) -.3) *changefactor;
 
+        end
     end
-end
 
-% Run ANOVA on each of the simulated datasets
-for simloop = 1:100
-    for subloop = 2:120
-   pre = squeeze(xi1(simloop, 1:subloop, :));
-   post = squeeze(xi2(simloop, 1:subloop, :));
-   values= rmANOVAsim(pre, post);
-   Fmat(simloop, subloop) = table2array(values.ranova(3,4));
+    % Run ANOVA on each of the simulated datasets
+    for simloop = 1:100
+        for subloop = 2:120
+            pre = squeeze(xi1(simloop, 1:subloop, :));
+            post = squeeze(xi2(simloop, 1:subloop, :));
+            [~, values] = evalc('feval(@rmANOVAsim, pre, post)');
+            Fmat(simloop, subloop, rep) = table2array(values.ranova(3,4));
+        end
+        if simloop/10 == round(simloop/10), disp(['effect size' num2str(simloop) 'out of 100']), end
     end
+    disp(rep)
 end
 
 %% now loop over the data and find effect sizes and decision indices
