@@ -4,7 +4,7 @@
 % of 10
 xi1 = [];
 xi2 = [];
-for rep = 1:100
+for rep = 1:200
     for simloop = 1:100
         changefactor = 1+simloop/300;
         for subjectloop = 1:120
@@ -28,6 +28,18 @@ for rep = 1:100
     end
     disp(rep)
 end
+
+%%
+a = zeros(1, size(Fmat, 1));
+Fmat2d = mean(Fmat,3);
+surf(Fmat2d(:, 15:120));
+for effect = 1:100
+    temp = find(Fmat2d(effect,15:end)>4.01, 1);
+    if~isempty(temp)
+    a(effect) = temp; 
+    end
+end
+plot(a)
 
 %% now loop over the data and find effect sizes and decision indices
 function [results] = rmANOVAsim(pre, post)
