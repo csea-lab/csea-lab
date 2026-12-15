@@ -41,6 +41,10 @@ for effect = 1:100
 end
 plot(a)
 
+%% 95% CIs for mid-Effect size in 38 people
+midES = squeeze(mean(Fmat(:, 38, :), 1));
+ci_95 = prctile(midES, [2.5 97.5], 1);
+hist(midES)
 %% now loop over the data and find effect sizes and decision indices
 function [results] = rmANOVAsim(pre, post)
 % Assume data is organized as:
