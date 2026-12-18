@@ -1,18 +1,18 @@
 function [convec] = getcon_tinf(datfilepath1, modality)
 
-   % Validate the second input argument
-    if nargin < 2
-        error('Please specify the modality as ''eeg'' or ''pupil''.');
-    end
+% Validate the second input argument
+if nargin < 2
+    error('Please specify the modality as ''eeg'' or ''pupil''.');
+end
 
-datfilepath2 = datfilepath1; 
-datfilepath2(8) = '2';         
+datfilepath2 = datfilepath1;
+datfilepath2(8) = '2';
 
 datfilepath3 = datfilepath1;
-datfilepath3(5:9) = 'Learn'; 
+datfilepath3(5:9) = 'Learn';
 
 datfilepath4 = datfilepath3;
-datfilepath4 = [datfilepath3(1:4) 'test' datfilepath3(10:end)]; 
+datfilepath4 = [datfilepath3(1:4) 'test' datfilepath3(10:end)];
 
 a = readtable(datfilepath1); %Baseline 1
 b = readtable(datfilepath2); %Baseline 2
@@ -39,25 +39,38 @@ end
 %double these rows); Ask Andreas about an easier way to record this info
 % convec3 = repelem(double(c{:,4}), 2);
 % convec3 = 20+convec3;
-% 
+%
 % convec4 = repelem(double(d{:,4}), 2);
 % convec4 = 30+convec4;
-% 
+%
 % convec3 = 20 + c{:,4};
 % convec4 = 30 + d{:,4};
 
 
-   % Calculate Learn (convec3) and Test (convec4) based on modality
-    if strcmpi(modality, 'eeg')
-        convec3 = repelem(double(c{:,4}), 2);
-        convec3 = 20 + convec3;
-        convec4 = repelem(double(d{:,4}), 2);
-        convec4 = 30 + convec4;
-    elseif strcmpi(modality, 'pupil')
-        convec3 = 20 + double(c{:,4});
-        convec4 = 30 + double(d{:,4});
-    else
-        error('Invalid modality: "%s". Use ''eeg'' or ''pupil''.', modality);
-    end
+   % % Calculate Learn (convec3) and Test (convec4) based on modality
+   %  if strcmpi(modality, 'eeg')
+   %      convec3 = repelem(double(c{:,4}), 2);
+   %      convec3 = 20 + convec3;
+   %      convec4 = repelem(double(d{:,4}), 2);
+   %      convec4 = 30 + convec4;
 
-convec = [convec1; convec3; convec4; convec2]; % in order of phase
+   % Calculate Learn (convec3) and Test (convec4) based on modality
+   if strcmpi(modality, 'eeg')
+       % Duplicate each element
+       convec3 = repelem(double(c{:,4}), 2);
+       % Shift digits left (*10), add alternating 1 and 2, then add 200
+       convec3 = 200 + (convec3 * 10) + repmat([1; 2], length(c{:,4}), 1);
+
+       convec4 = repelem(double(d{:,4}), 2);
+       convec4 = 300 + (convec4 * 10) + repmat([1; 2], length(d{:,4}), 1);
+
+
+   elseif strcmpi(modality, 'pupil')
+       convec3 = 20 + double(c{:,4});
+       convec4 = 30 + double(d{:,4});
+   else
+       error('Invalid modality: "%s". Use ''eeg'' or ''pupil''.', modality);
+   end
+
+   convec = [convec1; convec2];
+   % convec = [convec1; convec3; convec4; convec2]; % in order of phase
