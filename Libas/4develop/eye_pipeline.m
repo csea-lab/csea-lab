@@ -1,13 +1,12 @@
 
-%%inputs edf file, sample rate, condition vector function, condition file names, name of trigger, pre stimulus onset timepoints, post simulus onset timepoints)
+%%inputs edf file, sample rate, condition vector function, condition/dat file names, name of trigger, pre stimulus onset timepoints, post simulus onset timepoints)
 %%outputs: matcorr - timepoints by trials; matout - timepoints by condition; matoutbsl - matout baseline corrected, percentbad(-vec,-sub,-cond) - contains
     %%several stats on bad trials; avgcond - average over all trials per condition
 
-function [matcorr, matout, matoutbsl, percentbadvec, percentbadsub, percentbadcond] = eye_pipeline(edffull, sRate, convecfun, confile, trigname, pre_onsetSP, post_onsetSP, plotflag)
+function [matcorr, matout, matoutbsl, percentbadvec, percentbadsub, percentbadcond] = eye_pipeline(edffull, sRate, convecfun, confile, trigname, pre_onsetSP, post_onsetSP, bslvec, plotflag)
 
 datamat = Edf2Mat(edffull);
 
-pupilbycond = [];
 
 %test = ['convec =  ' convecfun '(''' confile ''')'];
 %eval(test);
@@ -25,14 +24,21 @@ timepoints = length(taxis);
 
 trialindexinMSGvec = []; 
  
- for x = 1:length(datamat.Events.Messages.info)
-     if findstr(trigname, char(datamat.Events.Messages.info(x)))
-         trialindexinMSGvec = [trialindexinMSGvec datamat.Events.Messages.time(x)]; 
-     end
- end
+% can only use for full term
+ % for x = 1:length(datamat.Events.Messages.info)
+ %     if findstr(trigname, char(datamat.Events.Messages.info(x)))
+ %         trialindexinMSGvec = [trialindexinMSGvec datamat.Events.Messages.time(x)]; 
+ %     end
+ % end
+
+ % No loop required! This checks all elements at once
+matching_indices = startsWith(datamat.Events.Messages.info, trigname);
+
+% Directly pull all matching times that start with trigname
+trialindexinMSGvec = [trialindexinMSGvec, datamat.Events.Messages.time(matching_indices)];
 
  % check number trials
- Ntrials_EDF = length(trialindexinMSGvec)
+ Ntrials_EDF = length(trialindexinMSGvec);
 
  if Ntrials_con ~= Ntrials_EDF, 
      error('trial counts in log file and in edf file do NOT match!')
@@ -154,7 +160,7 @@ numcond = length(unique(convec));
  % 
   for condition = 1:numcond
   matout(:, condition) = mean(matcorr(:, convec==connames(condition)), 2); 
-  matoutbsl = bslcorr(matout', 300:500)'; 
+  matoutbsl = bslcorr(matout', bslvec)'; 
   end
 
 
@@ -168,7 +174,8 @@ figure (102)
 plot(taxis, matoutbsl(:, 1:numcond)), legend
 
 save([edffull '.pup.out.mat'], 'matout', '-mat')
-save([edffull '.pup.out.matcorr'], 'matcorr', '-mat')
+save([edffull '.pup.out.corr.mat'], 'matcorr', '-mat')
+save([edffull '.pup.out.bsl.mat'], 'matoutbsl', '-mat')
 save([edffull '.percentbad.mat'], 'percentbadvec', 'percentbadsub', 'percentbadcond', '-mat') 
 
 end % function
